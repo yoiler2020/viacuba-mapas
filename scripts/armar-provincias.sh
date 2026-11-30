@@ -42,6 +42,22 @@ fi
 [ -n "$BUILD" ] || { echo "No encontré ningún mapa de Protomaps" >&2; exit 1; }
 FECHA=$(date -u +%Y-%m-%d)
 
+# Toda Cuba, ligera: el mapa hasta zoom 10 (para ver la isla y elegir un punto en cualquier provincia) y solo las
+# carreteras, para los viajes entre provincias. La app la baja sola al empezar.
+if [ $# -eq 0 ] || printf '%s\n' "$@" | grep -qx cuba; then
+  echo "== Cuba entera"
+  CAJA_CUBA="-85.10,19.75,-74.05,23.35"
+  T=$(mktemp -d)
+  pmtiles extract "https://build.protomaps.com/$BUILD" "$T/mapa.pmtiles" --bbox="$CAJA_CUBA" --maxzoom=10
+  (go run ./cmd/palla-grafo -pbf "$PBF" -caja "$CAJA_CUBA" -carreteras -salida "$T/rutas.grafo")
+  jq -n --arg caja "$CAJA_CUBA" --arg fecha "$FECHA" --arg mapa "$BUILD" \
+    '{id: "cuba", nombre: "Cuba entera", caja: $caja, fecha: $fecha, mapa: $mapa}' > "$T/provincia.json"
+  rm -f out/provincias/cuba.zip
+  (cd "$T" && zip -q -0 "$OLDPWD/out/provincias/cuba.zip" mapa.pmtiles && zip -q -9 "$OLDPWD/out/provincias/cuba.zip" provincia.json rutas.grafo)
+  ls -lh out/provincias/cuba.zip
+  rm -rf "$T"
+fi
+
 echo "$PROVINCIAS" | while IFS='|' read -r id nombre caja; do
   [ -n "$id" ] || continue
   if [ $# -gt 0 ] && ! printf '%s\n' "$@" | grep -qx "$id"; then continue; fi

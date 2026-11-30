@@ -17,7 +17,15 @@ func main() {
 	pbf := flag.String("pbf", "", "extracto de OpenStreetMap (.osm.pbf)")
 	cajaTxt := flag.String("caja", "-82.55,22.95,-82.10,23.20", "oeste,sur,este,norte")
 	salida := flag.String("salida", "habana.grafo", "archivo de salida")
+	carreteras := flag.Bool("carreteras", false, "solo carreteras (de autopista a terciaria): la red de toda Cuba para los viajes entre provincias")
 	flag.Parse()
+	if *carreteras {
+		for k := range grafo.Velocidades {
+			if !grafo.EsCarretera(k) {
+				delete(grafo.Velocidades, k)
+			}
+		}
+	}
 	var c grafo.Caja
 	if _, err := fmt.Sscanf(*cajaTxt, "%f,%f,%f,%f", &c.Oeste, &c.Sur, &c.Este, &c.Norte); err != nil {
 		log.Fatalf("caja mal escrita: %v", err)

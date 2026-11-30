@@ -24,6 +24,15 @@ var Velocidades = map[string]uint8{
 
 type Nodo struct{ Lat, Lon float64 }
 
+// EsCarretera: los tipos de vía que van en la red de toda Cuba (sin calles de barrio), para viajar entre provincias.
+func EsCarretera(highway string) bool {
+	switch strings.TrimSuffix(highway, "_link") {
+	case "motorway", "trunk", "primary", "secondary", "tertiary":
+		return true
+	}
+	return false
+}
+
 // Via es un camino de OSM ya filtrado.
 type Via struct {
 	Nodos  []int64 // ids de OSM en orden

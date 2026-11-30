@@ -73,3 +73,16 @@ func TestArmar(t *testing.T) {
 		t.Fatalf("tamaño %d, esperaba %d", len(b), want)
 	}
 }
+
+func TestEsCarretera(t *testing.T) {
+	for _, h := range []string{"motorway", "trunk_link", "primary", "secondary", "tertiary"} {
+		if !EsCarretera(h) {
+			t.Errorf("%s debería ser carretera", h)
+		}
+	}
+	for _, h := range []string{"residential", "service", "unclassified", "track"} {
+		if EsCarretera(h) {
+			t.Errorf("%s no debería ser carretera", h)
+		}
+	}
+}
